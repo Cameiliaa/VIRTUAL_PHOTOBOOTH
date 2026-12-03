@@ -1,1 +1,0 @@
-PASS: StrictMode; photo-only effect; undo/redo; sticker drag, scale, rotate, copy, delete; drawing; full-resolution PNG; zoom-independent export
