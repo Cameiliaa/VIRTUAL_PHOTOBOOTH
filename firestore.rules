@@ -1,0 +1,112 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }, biar 
+
+    // Guest sessions use Firebase Anonymous Authentication; no interactive login is required.
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == "cameiliadwiyanti@gmail.com" ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidRoom(data) {
+      return data.keys().hasAll(['name', 'hostId', 'status', 'currentTemplateId', 'participants', 'createdAt', 'capturedPhotos']) &&
+             data.name is string && data.name.size() <= 100 &&
+             data.hostId is string && data.hostId.size() <= 128 &&
+             data.status in ['waiting', 'countdown', 'capturing', 'editing', 'completed', 'ended'] &&
+             data.currentTemplateId is string &&
+             data.participants is list &&
+             data.maxParticipants is int &&
+             data.maxParticipants >= 1 && data.maxParticipants <= 6 &&
+             data.participants.size() <= data.maxParticipants &&
+             data.participantUids is map &&
+             (!('participantNames' in data) || data.participantNames is map) &&
+             (!('presence' in data) || data.presence is map) &&
+             data.capturedPhotos is map;
+    }
+
+    function isRoomParticipant(data) {
+      return request.auth != null &&
+             data.participants is list &&
+             data.participantUids is map &&
+             (
+               (data.participants.size() > 0 && data.participantUids.get(data.participants[0], '') == request.auth.uid) ||
+               (data.participants.size() > 1 && data.participantUids.get(data.participants[1], '') == request.auth.uid) ||
+               (data.participants.size() > 2 && data.participantUids.get(data.participants[2], '') == request.auth.uid) ||
+               (data.participants.size() > 3 && data.participantUids.get(data.participants[3], '') == request.auth.uid) ||
+               (data.participants.size() > 4 && data.participantUids.get(data.participants[4], '') == request.auth.uid) ||
+               (data.participants.size() > 5 && data.participantUids.get(data.participants[5], '') == request.auth.uid)
+             );
+    }
+
+    // Room Rules
+    match /rooms/{roomId} {
+      allow get: if request.auth != null;
+      allow list: if false;
+      allow create: if isValidId(roomId) &&
+                    isValidRoom(incoming()) &&
+                    request.auth != null &&
+                    incoming().maxParticipants is int &&
+                    incoming().maxParticipants >= 1 &&
+                    incoming().maxParticipants <= 6 &&
+                    incoming().participants.size() <= incoming().maxParticipants &&
+                    incoming().participants.hasAny([incoming().hostId]) &&
+                    incoming().participantUids[incoming().hostId] == request.auth.uid;
+      allow update: if isValidId(roomId) &&
+                    request.auth != null &&
+                    existing().hostId == incoming().hostId &&
+                    incoming().get('maxParticipants', 2) == existing().get('maxParticipants', 2) &&
+                    incoming().participants is list &&
+                    incoming().participants.size() <= existing().get('maxParticipants', 2) &&
+                    (isRoomParticipant(existing()) || isRoomParticipant(incoming()));
+      allow delete: if request.auth != null &&
+                    existing().participantUids.get(existing().hostId, '') == request.auth.uid;
+
+      match /signaling/{signalId} {
+        allow read: if request.auth != null;
+        allow create: if request.auth != null;
+        allow delete: if request.auth != null;
+        allow update: if false;
+      }
+    }
+
+    // Template Rules
+    match /templates/{templateId} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+
+    // Sticker Rules
+    match /stickers/{stickerId} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+
+    // Admin list
+    match /admins/{adminId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+  }
+}

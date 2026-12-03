@@ -1,0 +1,109 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;900&family=JetBrains+Mono:wght@400;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@theme inline {
+  --color-primary: #A6425D;
+  --color-secondary: #F7D4DC;
+  --color-background: #FFF9F6;
+  --color-foreground: #1F1C1A;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground antialiased;
+    color: #1F1C1A;
+    background: linear-gradient(180deg, #fff9f6 0%, #fff4f1 100%);
+  }
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+body {
+  margin: 0;
+}
+
+.min-h-app {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+img {
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  input:not([type='range']):not([type='color']),
+  textarea,
+  select {
+    font-size: max(1rem, 100%);
+  }
+}
+
+:root {
+  --background: #FFF9F6;
+  --foreground: #1F1C1A;
+  --card: #FFFFFF;
+  --card-foreground: #1F1C1A;
+  --popover: #FFFFFF;
+  --popover-foreground: #1F1C1A;
+  --primary: #A6425D;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F7D4DC;
+  --secondary-foreground: #1F1C1A;
+  --muted: #F2E6E2;
+  --muted-foreground: #534A45;
+  --border: #E9DAD5;
+  --input: #F7F0EE;
+  --ring: #A6425D;
+  color-scheme: light;
+}
+
+.atmosphere-bg {
+  background:
+    radial-gradient(circle at top left, rgba(166, 66, 93, 0.14), transparent 22%),
+    radial-gradient(circle at bottom right, rgba(247, 212, 220, 0.8), transparent 26%),
+    linear-gradient(180deg, #fffaf8 0%, #fff5f1 100%);
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(234, 222, 216, 0.95);
+  box-shadow: 0 18px 38px rgba(64, 47, 42, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+button,
+input,
+textarea,
+select {
+  color: #1F1C1A;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+@media (max-width: 640px) {
+  .glass-panel {
+    box-shadow: 0 12px 26px rgba(64, 47, 42, 0.08);
+  }
+}
